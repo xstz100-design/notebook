@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>记事本</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #fafaf9;
+  --card: #ffffff;
+  --border: #e7e5e4;
+  --text: #1c1917;
+  --text2: #78716c;
+  --accent: #292524;
+  --accent-hover: #44403c;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.07);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ─── 认证页 ─── */
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.auth-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-box h1 {
+  font-size: 26px;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.auth-box .subtitle {
+  text-align: center;
+  color: var(--text2);
+  font-size: 14px;
+  margin-bottom: 36px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+  outline: none;
+  transition: border-color .2s;
+  background: var(--bg);
+  text-align: center;
+  letter-spacing: 3px;
+}
+
+.form-group input:focus { border-color: var(--accent); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.btn-primary {
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  padding: 12px;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  padding: 8px 14px;
+}
+
+.btn-ghost:hover { background: #f5f5f4; color: var(--text); }
+
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.btn-danger:hover { background: #fef2f2; }
+
+.btn-success {
+  background: transparent;
+  color: var(--success);
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.btn-success:hover { background: #f0fdf4; }
+
+.btn-sm { padding: 7px 14px; font-size: 13px; }
+
+.btn-outline {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.btn-outline:hover { background: #f5f5f4; border-color: #d6d3d1; }
+
+.error-msg {
+  background: #fef2f2;
+  color: var(--danger);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+/* ─── 主界面 ─── */
+.app-layout {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ip-badge {
+  font-size: 12px;
+  color: var(--text2);
+  background: #f5f5f4;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* ─── 标签页 ─── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  background: #f5f5f4;
+  padding: 4px;
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.tab {
+  padding: 8px 20px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  transition: all .15s;
+}
+
+.tab.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+.tab:hover:not(.active) { color: var(--text); }
+
+/* ─── 笔记 ─── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-header h2 {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+.note-list { display: grid; gap: 12px; }
+
+.note-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all .15s;
+  box-shadow: var(--shadow);
+}
+
+.note-card:hover { box-shadow: var(--shadow-md); border-color: #d6d3d1; }
+
+.note-card-title {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.note-card-preview {
+  font-size: 13px;
+  color: var(--text2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 8px;
+}
+
+.note-card-time { font-size: 12px; color: #a8a29e; }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text2);
+}
+
+.empty-state .icon { font-size: 40px; margin-bottom: 12px; opacity: .4; }
+.empty-state p { font-size: 14px; }
+
+/* ─── 编辑器 ─── */
+.editor-view {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: #fafaf9;
+}
+
+.editor-toolbar-left { display: flex; align-items: center; gap: 8px; }
+.editor-toolbar-right { display: flex; align-items: center; gap: 6px; }
+
+.editor-title {
+  width: 100%;
+  padding: 16px 20px 8px;
+  border: none;
+  font-size: 20px;
+  font-weight: 600;
+  outline: none;
+  background: transparent;
+  letter-spacing: -0.3px;
+}
+
+.editor-title::placeholder { color: #d6d3d1; }
+
+.editor-content {
+  width: 100%;
+  min-height: 380px;
+  padding: 8px 20px 20px;
+  border: none;
+  font-size: 15px;
+  line-height: 1.8;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  font-family: inherit;
+  color: var(--text);
+}
+
+.editor-content::placeholder { color: #d6d3d1; }
+
+/* ─── 文件 ─── */
+.file-list { display: grid; gap: 10px; }
+
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+}
+
+.file-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+.file-icon {
+  width: 36px;
+  height: 36px;
+  background: #f5f5f4;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.file-name {
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-size { font-size: 12px; color: var(--text2); }
+
+.file-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.upload-area {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  margin-bottom: 20px;
+  background: var(--card);
+}
+
+.upload-area:hover { border-color: #a8a29e; background: #f5f5f4; }
+.upload-area.dragging { border-color: var(--accent); background: #f5f5f4; }
+.upload-area .icon { font-size: 28px; margin-bottom: 8px; opacity: .5; }
+.upload-area p { font-size: 14px; color: var(--text2); }
+.upload-area .hint { font-size: 12px; color: #a8a29e; margin-top: 4px; }
+
+/* ─── 日志 ─── */
+.log-list { display: grid; gap: 8px; }
+
+.log-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+
+.log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.log-action {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.log-time {
+  font-size: 12px;
+  color: #a8a29e;
+}
+
+.log-detail {
+  color: var(--text2);
+  font-size: 13px;
+}
+
+.log-ip {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--text2);
+  background: #f5f5f4;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-right: 6px;
+  font-family: "SF Mono", "Cascadia Code", monospace;
+}
+
+/* ─── 回收站 ─── */
+.trash-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.trash-info { min-width: 0; }
+.trash-name { font-size: 14px; font-weight: 500; }
+.trash-meta { font-size: 12px; color: var(--text2); }
+
+/* ─── 报销拼版 ─── */
+.reimb-settings {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.setting-row label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+.size-inputs { display: flex; align-items: center; gap: 6px; }
+
+.size-inputs input {
+  width: 64px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  text-align: center;
+  outline: none;
+  background: var(--bg);
+}
+
+.size-inputs input:focus { border-color: var(--accent); }
+
+.size-inputs .sep { color: var(--text2); font-size: 14px; }
+
+.reimb-info {
+  font-size: 12px;
+  color: var(--text2);
+  background: #f5f5f4;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.reimb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.reimb-thumb {
+  position: relative;
+  aspect-ratio: 4/3;
+  background: #f5f5f4;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  cursor: default;
+}
+
+.reimb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.reimb-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  background: rgba(0,0,0,.5);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity .15s;
+}
+
+.reimb-thumb:hover .reimb-delete { opacity: 1; }
+
+.reimb-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,.6));
+  color: #fff;
+  font-size: 11px;
+  padding: 12px 6px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reimb-result {
+  background: #f0fdf4;
+  color: var(--success);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reimb-dragging { border-color: var(--accent) !important; background: #f5f5f4 !important; }
+
+/* ─── 弹窗 ─── */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-box {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 28px;
+  width: 90%;
+  max-width: 340px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+}
+
+.modal-box h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.modal-box .form-group { margin-bottom: 16px; }
+
+.modal-box .form-group input {
+  font-size: 15px;
+}
+
+.modal-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15);
+  z-index: 1000;
+  animation: fadeUp .25s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .app-layout { padding: 16px; }
+  .auth-box { padding: 32px 24px; }
+  .editor-content { min-height: 280px; }
+  .note-card { padding: 14px 16px; }
+  .tabs { width: 100%; }
+  .tab { flex: 1; text-align: center; padding: 8px 12px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 认证页 -->
+  <div v-if="!authed" class="auth-page">
+    <div class="auth-box">
+      <h1>记事本</h1>
+      <p class="subtitle">输入认证码进入</p>
+      <div v-if="error" class="error-msg">{{ error }}</div>
+      <div class="form-group">
+        <label>认证码</label>
+        <input v-model="code" type="password" @keyup.enter="handleAuth" placeholder="····" autocomplete="off">
+      </div>
+      <button class="btn btn-primary" @click="handleAuth" :disabled="loading">
+        {{ loading ? '验证中...' : '进 入' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div v-else class="app-layout">
+    <header class="app-header">
+      <h1>记事本</h1>
+      <div class="header-right">
+        <span class="ip-badge">{{ myIp }}</span>
+        <button class="btn btn-ghost btn-sm" @click="logout">退出</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab" :class="{ active: tab === 'notes' }" @click="switchTab('notes')">笔记</button>
+      <button class="tab" :class="{ active: tab === 'files' }" @click="switchTab('files')">文件</button>
+      <button class="tab" :class="{ active: tab === 'reimburse' }" @click="switchTab('reimburse')">报销</button>
+    </div>
+
+    <!-- 笔记 -->
+    <div v-if="tab === 'notes'">
+      <div v-if="editing" class="editor-view">
+        <div class="editor-toolbar">
+          <div class="editor-toolbar-left">
+            <button class="btn btn-ghost btn-sm" @click="saveAndBack">← 返回</button>
+          </div>
+          <div class="editor-toolbar-right">
+            <button class="btn btn-outline btn-sm" @click="saveNote">保存</button>
+            <button class="btn btn-danger btn-sm" @click="deleteNote(editing.id)">删除</button>
+          </div>
+        </div>
+        <input class="editor-title" v-model="editing.title" placeholder="标题" @input="dirty = true">
+        <textarea class="editor-content" v-model="editing.content" placeholder="写点什么..." @input="dirty = true"></textarea>
+      </div>
+
+      <div v-else>
+        <div class="section-header">
+          <h2>共 {{ notes.length }} 条笔记</h2>
+          <button class="btn btn-outline btn-sm" @click="newNote">+ 新建</button>
+        </div>
+        <div v-if="notes.length" class="note-list">
+          <div class="note-card" v-for="n in notes" :key="n.id" @click="openNote(n)">
+            <div class="note-card-title">{{ n.title || '无标题' }}</div>
+            <div class="note-card-preview">{{ n.content || '空白笔记' }}</div>
+            <div class="note-card-time">{{ formatTime(n.updated) }}</div>
+          </div>
+        </div>
+        <div v-else class="empty-state">
+          <div class="icon">📋</div>
+          <p>还没有笔记，点击"新建"开始记录</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 文件 -->
+    <div v-if="tab === 'files'">
+      <div class="upload-area" :class="{ dragging }"
+           @click="$refs.fileInput.click()"
+           @dragover.prevent="dragging = true"
+           @dragleave="dragging = false"
+           @drop.prevent="handleDrop">
+        <div class="icon">📁</div>
+        <p>点击或拖拽文件到此处上传</p>
+        <div class="hint">支持图片、文档、压缩包等，最大 20MB</div>
+      </div>
+      <input ref="fileInput" type="file" hidden @change="handleFileSelect" multiple>
+
+      <div class="section-header">
+        <h2>共 {{ files.length }} 个文件</h2>
+      </div>
+
+      <div v-if="files.length" class="file-list">
+        <div class="file-item" v-for="f in files" :key="f.id">
+          <div class="file-info">
+            <div class="file-icon">{{ getFileIcon(f.original_name) }}</div>
+            <div>
+              <div class="file-name">{{ f.original_name }}</div>
+              <div class="file-size">{{ formatSize(f.size) }} · {{ formatTime(f.uploaded) }}</div>
+            </div>
+          </div>
+          <div class="file-actions">
+            <button class="btn btn-ghost btn-sm" @click="downloadFile(f)">下载</button>
+            <button class="btn btn-danger btn-sm" @click="deleteFile(f.id)">删除</button>
+          </div>
+        </div>
+      </div>
+      <div v-else class="empty-state">
+        <div class="icon">📂</div>
+        <p>还没有文件，上传一些文件吧</p>
+      </div>
+    </div>
+
+
+
+    <!-- 报销拼版 -->
+    <div v-if="tab === 'reimburse'">
+      <div class="upload-area" :class="{ 'reimb-dragging': reimbDragging }"
+           @click="$refs.reimbInput.click()"
+           @dragover.prevent="reimbDragging = true"
+           @dragleave="reimbDragging = false"
+           @drop.prevent="handleReimbDrop">
+        <div class="icon">🧾</div>
+        <p>点击或拖拽报销票据图片到此处</p>
+        <div class="hint">支持 JPG、PNG 等图片格式</div>
+      </div>
+      <input ref="reimbInput" type="file" hidden accept="image/*" multiple @change="handleReimbSelect">
+
+      <div class="section-header">
+        <h2>已收集 {{ reimbImages.length }} 张图片</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" @click="generateReimb()" :disabled="!reimbImages.length || reimbGenerating">
+            {{ reimbGenerating ? '排版中...' : '排版' }}
+          </button>
+          <button v-if="reimbDocReady" class="btn btn-success btn-sm" @click="downloadReimb">下载 Word</button>
+          <button class="btn btn-danger btn-sm" @click="clearReimb" v-if="reimbImages.length">清空</button>
+        </div>
+      </div>
+
+      <div v-if="reimbResult" class="reimb-result">
+        <span>✅ {{ reimbResult.images }} 张图片 → {{ reimbResult.pages }} 页</span>
+      </div>
+
+      <div v-if="reimbImages.length" class="reimb-grid">
+        <div class="reimb-thumb" v-for="img in reimbImages" :key="img.id">
+          <img :src="img.blobUrl || ''" alt="">
+          <button class="reimb-delete" @click="deleteReimbImage(img.id)">×</button>
+          <div class="reimb-name">{{ img.original_name }}</div>
+        </div>
+      </div>
+
+      <div v-if="!reimbImages.length" class="empty-state">
+        <div class="icon">🧾</div>
+        <p>上传报销票据图片，一键生成 Word 排版方便打印</p>
+      </div>
+    </div>
+
+    <!-- 恢复确认弹窗 -->
+    <div v-if="restoreModal" class="modal-mask" @click.self="restoreModal = false">
+      <div class="modal-box">
+        <h3>验证认证码</h3>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px;">恢复操作需要验证认证码</p>
+        <div v-if="restoreError" class="error-msg">{{ restoreError }}</div>
+        <div class="form-group">
+          <input v-model="restoreCode" type="password" placeholder="输入认证码" @keyup.enter="confirmRestore" autocomplete="off">
+        </div>
+        <div class="modal-btns">
+          <button class="btn btn-ghost btn-sm" @click="restoreModal = false">取消</button>
+          <button class="btn btn-outline btn-sm" @click="confirmRestore">确认恢复</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="toast" class="toast">{{ toast }}</div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>
+const { createApp, ref, computed, onMounted } = Vue;
+
+createApp({
+  setup() {
+    const authed = ref(false);
+    const token = ref(localStorage.getItem('np_token') || '');
+    const loading = ref(false);
+    const error = ref('');
+    const code = ref('');
+    const myIp = ref('');
+
+    const tab = ref('notes');
+    const notes = ref([]);
+    const files = ref([]);
+    const logs = ref([]);
+    const trashNotes = ref([]);
+    const trashFiles = ref([]);
+    const editing = ref(null);
+    const dirty = ref(false);
+    const dragging = ref(false);
+    const toast = ref('');
+
+    // 恢复弹窗
+    const restoreModal = ref(false);
+    const restoreCode = ref('');
+    const restoreError = ref('');
+    const restoreTarget = ref(null); // { type, id }
+
+    function showToast(msg) {
+      toast.value = msg;
+      setTimeout(() => toast.value = '', 2200);
+    }
+
+    function headers() {
+      return { 'Authorization': 'Bearer ' + token.value };
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, { ...opts, headers: { ...opts.headers, ...headers() } });
+      if (res.status === 401) { logout(); throw new Error('请重新验证'); }
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d.detail || '请求失败');
+      }
+      return res.json();
+    }
+
+    async function tryAutoLogin() {
+      if (!token.value) return;
+      try {
+        await api('/api/notes');
+        authed.value = true;
+        myIp.value = localStorage.getItem('np_ip') || '';
+        loadData();
+      } catch {
+        token.value = '';
+        localStorage.removeItem('np_token');
+        localStorage.removeItem('np_ip');
+      }
+    }
+
+    async function handleAuth() {
+      error.value = '';
+      const c = code.value.trim();
+      if (!c) { error.value = '请输入认证码'; return; }
+      loading.value = true;
+      try {
+        const res = await fetch('/api/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: c })
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.detail || '验证失败');
+        }
+        const data = await res.json();
+        token.value = data.token;
+        myIp.value = data.ip || '';
+        localStorage.setItem('np_token', data.token);
+        localStorage.setItem('np_ip', data.ip || '');
+        authed.value = true;
+        code.value = '';
+        loadData();
+      } catch (e) {
+        error.value = e.message;
+      } finally {
+        loading.value = false;
+      }
+    }
+
+    function logout() {
+      authed.value = false;
+      token.value = '';
+      myIp.value = '';
+      localStorage.removeItem('np_token');
+      localStorage.removeItem('np_ip');
+      notes.value = [];
+      files.value = [];
+      logs.value = [];
+      editing.value = null;
+      code.value = '';
+    }
+
+    // 报销拼版
+    const reimbImages = ref([]);
+    const reimbDragging = ref(false);
+    const reimbGenerating = ref(false);
+    const reimbDocReady = ref(false);
+    const reimbResult = ref(null);
+
+    function switchTab(t) {
+      tab.value = t;
+      editing.value = null;
+      if (t === 'logs') loadLogs();
+      if (t === 'trash') loadTrash();
+      if (t === 'reimburse') loadReimbImages();
+    }
+
+    async function loadNotes() { try { notes.value = await api('/api/notes'); } catch {} }
+    async function loadFiles() { try { files.value = await api('/api/files'); } catch {} }
+    async function loadLogs() { try { logs.value = await api('/api/logs'); } catch {} }
+    async function loadTrash() {
+      try {
+        const d = await api('/api/trash');
+        trashNotes.value = d.notes || [];
+        trashFiles.value = d.files || [];
+      } catch {}
+    }
+    function loadData() { loadNotes(); loadFiles(); }
+
+    async function newNote() {
+      try {
+        const n = await api('/api/notes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: '', content: '' })
+        });
+        editing.value = { ...n };
+        dirty.value = false;
+        await loadNotes();
+      } catch (e) { showToast(e.message); }
+    }
+
+    function openNote(n) { editing.value = { ...n }; dirty.value = false; }
+
+    async function saveNote() {
+      if (!editing.value) return;
+      try {
+        await api('/api/notes/' + editing.value.id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: editing.value.title, content: editing.value.content })
+        });
+        dirty.value = false;
+        showToast('已保存');
+        await loadNotes();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function saveAndBack() {
+      if (dirty.value) await saveNote();
+      editing.value = null;
+    }
+
+    async function deleteNote(id) {
+      if (!confirm('确定删除这条笔记？')) return;
+      try {
+        await api('/api/notes/' + id, { method: 'DELETE' });
+        editing.value = null;
+        showToast('已移入回收站');
+        await loadNotes();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function uploadFiles(fileList) {
+      for (const file of fileList) {
+        const fd = new FormData();
+        fd.append('file', file);
+        try {
+          await fetch('/api/files', { method: 'POST', headers: headers(), body: fd })
+            .then(async r => { if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail || '上传失败'); } });
+          showToast('"' + file.name + '" 上传成功');
+        } catch (e) { showToast(e.message); }
+      }
+      await loadFiles();
+    }
+
+    function handleFileSelect(e) { if (e.target.files.length) uploadFiles(e.target.files); e.target.value = ''; }
+    function handleDrop(e) { dragging.value = false; if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files); }
+
+    async function downloadFile(f) {
+      try {
+        const res = await fetch('/api/files/' + f.id + '/download', { headers: headers() });
+        if (!res.ok) throw new Error('下载失败');
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = f.original_name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function deleteFile(id) {
+      if (!confirm('确定删除这个文件？')) return;
+      try {
+        await api('/api/files/' + id, { method: 'DELETE' });
+        showToast('已移入回收站');
+        await loadFiles();
+      } catch (e) { showToast(e.message); }
+    }
+
+    function restoreItem(type, id) {
+      restoreTarget.value = { type, id };
+      restoreCode.value = '';
+      restoreError.value = '';
+      restoreModal.value = true;
+    }
+
+    async function confirmRestore() {
+      restoreError.value = '';
+      if (!restoreCode.value.trim()) { restoreError.value = '请输入认证码'; return; }
+      try {
+        await api('/api/restore', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: restoreCode.value.trim(),
+            item_type: restoreTarget.value.type,
+            item_id: restoreTarget.value.id
+          })
+        });
+        restoreModal.value = false;
+        showToast('已恢复');
+        await loadTrash();
+        loadData();
+      } catch (e) {
+        restoreError.value = e.message;
+      }
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      const diff = Date.now() - d.getTime();
+      if (diff < 60000) return '刚刚';
+      if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+      if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前';
+      if (diff < 604800000) return Math.floor(diff / 86400000) + ' 天前';
+      return d.toLocaleDateString('zh-CN');
+    }
+
+    function formatFullTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      const pad = n => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate())
+        + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    // ─── 报销功能 ───
+    async function loadReimbImages() {
+      try {
+        const items = await api('/api/reimburse/images');
+        const urls = await Promise.all(items.map(async (item) => {
+          try {
+            const res = await fetch('/api/reimburse/images/' + item.id + '/view', { headers: headers() });
+            if (!res.ok) return '';
+            const blob = await res.blob();
+            return URL.createObjectURL(blob);
+          } catch { return ''; }
+        }));
+        items.forEach((item, i) => item.blobUrl = urls[i]);
+        reimbImages.value = items;
+      } catch {}
+    }
+
+    async function uploadReimbFiles(fileList) {
+      const total = fileList.length;
+      let done = 0, failed = 0;
+      showToast(`正在上传 ${total} 张图片...`);
+      const tasks = Array.from(fileList).map(file => {
+        const fd = new FormData();
+        fd.append('file', file);
+        return fetch('/api/reimburse/upload', { method: 'POST', headers: headers(), body: fd })
+          .then(async r => {
+            if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail || '上传失败'); }
+            done++;
+          })
+          .catch(() => { failed++; });
+      });
+      await Promise.all(tasks);
+      reimbDocReady.value = false;
+      reimbResult.value = null;
+      await loadReimbImages();
+      if (failed) showToast(`上传完成：成功 ${done} 张，失败 ${failed} 张`);
+      else showToast(`已上传 ${done} 张图片`);
+    }
+
+    function handleReimbSelect(e) { if (e.target.files.length) uploadReimbFiles(e.target.files); e.target.value = ''; }
+    function handleReimbDrop(e) { reimbDragging.value = false; if (e.dataTransfer.files.length) uploadReimbFiles(e.dataTransfer.files); }
+
+    async function deleteReimbImage(id) {
+      try {
+        await api('/api/reimburse/images/' + id, { method: 'DELETE' });
+        reimbDocReady.value = false;
+        reimbResult.value = null;
+        await loadReimbImages();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function clearReimb() {
+      if (!confirm('确定清空所有报销图片？')) return;
+      try {
+        await api('/api/reimburse/clear', { method: 'POST' });
+        reimbImages.value = [];
+        reimbDocReady.value = false;
+        reimbResult.value = null;
+        showToast('已清空');
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function generateReimb() {
+      reimbGenerating.value = true;
+      showToast('排版中，请稍候...');
+      try {
+        const result = await api('/api/reimburse/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        reimbResult.value = result;
+        reimbDocReady.value = true;
+        showToast('排版完成');
+      } catch (e) { showToast(e.message); }
+      finally { reimbGenerating.value = false; }
+    }
+
+    async function downloadReimb() {
+      try {
+        const res = await fetch('/api/reimburse/download', { headers: headers() });
+        if (!res.ok) throw new Error('下载失败');
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '报销凭证.docx';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch (e) { showToast(e.message); }
+    }
+
+    function getFileIcon(name) {
+      const ext = (name || '').split('.').pop().toLowerCase();
+      const m = { pdf:'📄', doc:'📝', docx:'📝', txt:'📃', md:'📃', xls:'📊', xlsx:'📊', csv:'📊',
+        png:'🖼️', jpg:'🖼️', jpeg:'🖼️', gif:'🖼️', webp:'🖼️', svg:'🖼️', zip:'📦', rar:'📦', '7z':'📦', json:'📋' };
+      return m[ext] || '📎';
+    }
+
+    onMounted(tryAutoLogin);
+
+    return {
+      authed, loading, error, code, myIp,
+      tab, notes, files, logs, trashNotes, trashFiles,
+      editing, dirty, dragging, toast,
+      restoreModal, restoreCode, restoreError,
+      handleAuth, logout, switchTab,
+      newNote, openNote, saveNote, saveAndBack, deleteNote,
+      handleFileSelect, handleDrop, downloadFile, deleteFile,
+      restoreItem, confirmRestore,
+      reimbImages, reimbDragging, reimbGenerating, reimbDocReady, reimbResult,
+      loadReimbImages, handleReimbSelect, handleReimbDrop,
+      deleteReimbImage, clearReimb, generateReimb, downloadReimb,
+      formatTime, formatFullTime, formatSize, getFileIcon,
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
